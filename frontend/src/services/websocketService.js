@@ -1,20 +1,41 @@
 export const connectWebSocket = (onMessage) => {
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  const wsUrl = `${protocol}//${window.location.host}/ws`;
-  const ws = new WebSocket(wsUrl);
+  let ws = null;
+  let reconnectTimer = null;
+  let closed = false;
 
-  ws.onmessage = (event) => {
-    try {
-      const data = JSON.parse(event.data);
-      onMessage(data);
-    } catch (error) {
-      console.error("WebSocket message error:", error);
-    }
+  const connect = () => {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    ws = new WebSocket(wsUrl);
+
+    ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        onMessage(data);
+      } catch (error) {
+        console.error("WebSocket message error:", error);
+      }
+    };
+
+    ws.onopen = () => console.log("WebSocket connected");
+
+    ws.onclose = () => {
+      console.log("WebSocket disconnected");
+      if (!closed) {
+        reconnectTimer = setTimeout(connect, 2000);
+      }
+    };
+
+    ws.onerror = (error) => console.error("WebSocket error:", error);
   };
 
-  ws.onopen = () => console.log("WebSocket connected");
-  ws.onclose = () => console.log("WebSocket disconnected");
-  ws.onerror = (error) => console.error("WebSocket error:", error);
+  connect();
 
-  return ws;
+  return {
+    close: () => {
+      closed = true;
+      clearTimeout(reconnectTimer);
+      if (ws) ws.close();
+    },
+  };
 };

@@ -12,6 +12,12 @@ const WorkflowOrchestratorDashboard = ({ logs }) => {
       </div>
       
       <div className="flex-1 overflow-y-auto space-y-4 pr-2 custom-scrollbar">
+        {logs.length === 0 && (
+          <div className="flex flex-col items-center justify-center h-full gap-3 text-slate-500">
+            <Activity className="w-8 h-8 animate-pulse text-emerald-600/40" />
+            <p className="text-xs font-mono">Awaiting workflow data...</p>
+          </div>
+        )}
         <AnimatePresence initial={false}>
           {logs.map((log, i) => (
             <motion.div

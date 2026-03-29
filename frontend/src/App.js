@@ -57,10 +57,12 @@ const App = () => {
       setHistory(prev => [...prev, ...metricsData.map(m => ({ ...m, timestamp: Date.now() }))].slice(-100));
       setTopology(safeData.topology || { steps: [], transitions: [] });
       
+      // Always log the backend report so the timeline always has data
+      if (safeData.report && safeData.report.summary) {
+        setLogs(prev => [{ ...safeData.report, timestamp: new Date().toLocaleTimeString() }, ...prev].slice(0, 50));
+      }
       if (safeData.anomalies?.length > 0) {
         performAIReasoning(safeData.anomalies);
-      } else {
-        setLogs(prev => [safeData.report || {}, ...prev].slice(0, 50));
       }
     });
     return () => ws.close();
