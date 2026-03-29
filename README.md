@@ -1,4 +1,4 @@
-# AutoFlow BotAI 🚀
+# AutoFlow AI 🚀
 ## Autonomous Multi-Agent Workflow Orchestration for Enterprise Operations
 **Problem Statement 2: Agentic AI for Autonomous Enterprise Workflows**
 
