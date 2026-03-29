@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { 
   Activity, Zap, AlertCircle, Cpu, Terminal, 
-  BrainCircuit, MessageSquare, Send, X, Bot, User 
+  BrainCircuit, MessageSquare, Send, X, Bot
 } from "lucide-react";
 import { GoogleGenAI } from "@google/genai";
 import { connectWebSocket } from "./services/websocketService";
@@ -27,7 +27,7 @@ const App = () => {
   const [logs, setLogs] = useState([]);
   const [pendingActions, setPendingActions] = useState([]);
   const [isReasoning, setIsReasoning] = useState(false);
-  const [isAgentOpen, setIsAgentOpen] = useState(false); // Fixed
+  const [isAgentOpen, setIsAgentOpen] = useState(true);
 
   const performAIReasoning = useCallback(async (anomalies) => {
     if (!anomalies || anomalies.length === 0 || !ai) return;
@@ -75,7 +75,9 @@ const App = () => {
       {/* HEADER */}
       <header className="h-16 flex-none bg-white border-b border-black/5 px-8 flex items-center justify-between z-40">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg"><BrainCircuit className="text-white w-6 h-6" /></div>
+          <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+            <BrainCircuit className="text-white w-6 h-6" />
+          </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight leading-none">AutoFlow AI</h1>
             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1">ISP Orchestration</p>
@@ -96,56 +98,82 @@ const App = () => {
           <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full border border-emerald-100 text-xs font-medium">
             <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" /> System Online
           </div>
-          <button onClick={() => setIsAgentOpen(!isAgentOpen)} className="bg-indigo-600 text-white px-4 py-2 rounded-full flex items-center gap-2 hover:bg-indigo-700 transition text-sm font-semibold shadow-md">
+          <button
+            onClick={() => setIsAgentOpen(!isAgentOpen)}
+            className="bg-indigo-600 text-white px-4 py-2 rounded-full flex items-center gap-2 hover:bg-indigo-700 transition text-sm font-semibold shadow-md"
+          >
             <MessageSquare size={16} /> {isAgentOpen ? "Close" : "Open"} Agent
           </button>
         </div>
       </header>
 
-      {/* MAIN BODY AREA */}
-      <div className="flex flex-1 overflow-hidden relative">
-        <main className={`flex-1 overflow-y-auto p-8 transition-all duration-300 ${isAgentOpen ? 'mr-[400px]' : 'mr-0'}`}>
-          <div className="max-w-[1400px] mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      {/* MAIN BODY — flex row: content + docked sidebar */}
+      <div className="flex flex-1 overflow-hidden p-6 gap-6">
+        <main className="flex-1 overflow-y-auto">
+          <div className="max-w-[1600px] mx-auto space-y-6">
+            {/* STAT CARDS */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <StatCard icon={<Activity />} label="Avg Delay" value={`${avgDelay.toFixed(1)}m`} />
               <StatCard icon={<AlertCircle />} label="Failure Rate" value={`${avgFailureRate.toFixed(1)}%`} color="text-rose-600" />
               <StatCard icon={<Zap />} label="Resource Load" value={`${avgLoad.toFixed(1)}%`} />
               <StatCard icon={<Cpu />} label="Active Steps" value={topology.steps?.length || 0} />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 space-y-8">
+            {/* MAIN GRID — 12 columns: 8 for charts/nodes, 4 for logs */}
+            <div className="grid grid-cols-12 gap-6">
+              {/* LEFT — charts and workflow nodes */}
+              <div className="col-span-12 lg:col-span-8 space-y-6">
+                {/* Workflow Controls */}
                 <div className="bg-white p-6 rounded-2xl border border-black/5 shadow-sm">
                   <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Workflow Controls</h3>
                   <div className="flex gap-4">
-                    <button onClick={() => injectWorkflowAnomaly("delay")} className="flex-1 bg-amber-50 text-amber-700 p-3 rounded-xl border border-amber-200 hover:bg-amber-100 font-medium transition">Inject Delay</button>
-                    <button onClick={() => injectWorkflowAnomaly("failure")} className="flex-1 bg-rose-50 text-rose-700 p-3 rounded-xl border border-rose-200 hover:bg-rose-100 font-medium transition">Inject Failure</button>
+                    <button
+                      onClick={() => injectWorkflowAnomaly("delay")}
+                      className="flex-1 bg-amber-50 text-amber-700 p-3 rounded-xl border border-amber-200 hover:bg-amber-100 font-medium transition"
+                    >
+                      Inject Delay
+                    </button>
+                    <button
+                      onClick={() => injectWorkflowAnomaly("failure")}
+                      className="flex-1 bg-rose-50 text-rose-700 p-3 rounded-xl border border-rose-200 hover:bg-rose-100 font-medium transition"
+                    >
+                      Inject Failure
+                    </button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Telemetry Charts */}
+                <div className="grid grid-cols-2 gap-6">
                   <TelemetryVisualizer data={history} title="System Load (%)" dataKey="load_percent" color="#6366f1" />
                   <TelemetryVisualizer data={history} title="Latency (ms)" dataKey="delay_ms" color="#f43f5e" />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Workflow Step Nodes — the "two boxes" */}
+                <div className="grid grid-cols-2 gap-6">
                   {(topology.steps || []).slice(0, 2).map((step, index) => (
-                    <WorkflowStepDashboard key={step || `step-${index}`} step={step} metrics={metrics} />
+                    <WorkflowStepDashboard key={index} step={step} metrics={metrics} />
                   ))}
                 </div>
               </div>
 
-              <div className="lg:col-span-1 space-y-8">
-                <ActionApprovalQueue actions={pendingActions} onApprove={(id) => setPendingActions(p => p.filter(a => a.id !== id))} />
+              {/* RIGHT — logs and approval queue */}
+              <div className="col-span-12 lg:col-span-4 space-y-6">
+                <ActionApprovalQueue
+                  actions={pendingActions}
+                  onApprove={(id) => setPendingActions(p => p.filter(a => a.id !== id))}
+                />
                 <WorkflowOrchestratorDashboard logs={logs} />
               </div>
             </div>
           </div>
         </main>
 
-        <aside className={`fixed top-16 right-0 bottom-0 w-[400px] bg-white border-l shadow-2xl z-50 transition-transform duration-300 transform ${isAgentOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-          <InlineChatbot onClose={() => setIsAgentOpen(false)} />
-        </aside>
+        {/* DOCKED CHATBOT SIDEBAR — flex item, pushes main content left */}
+        {isAgentOpen && (
+          <aside className="w-[320px] flex-none">
+            <InlineChatbot onClose={() => setIsAgentOpen(false)} />
+          </aside>
+        )}
       </div>
     </div>
   );
@@ -153,7 +181,9 @@ const App = () => {
 
 const InlineChatbot = ({ onClose }) => {
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState([{ role: "assistant", text: "AI Agent Online. How can I assist with network orchestration?", timestamp: new Date().toLocaleTimeString() }]);
+  const [messages, setMessages] = useState([
+    { role: "assistant", text: "AI Agent Online. How can I assist with network orchestration?", timestamp: new Date().toLocaleTimeString() }
+  ]);
 
   const handleSend = async (e) => {
     e.preventDefault();
@@ -164,7 +194,7 @@ const InlineChatbot = ({ onClose }) => {
     setInput("");
 
     try {
-      const res = await fetch("http://localhost:8000/api/agent/chat", {
+      const res = await fetch("/api/agent/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: currentInput }),
@@ -177,15 +207,20 @@ const InlineChatbot = ({ onClose }) => {
   };
 
   return (
-    <div className="h-full flex flex-col bg-white">
+    <div className="h-full flex flex-col bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
       <div className="p-4 border-b flex justify-between items-center bg-slate-50">
-        <div className="flex items-center gap-2"><Bot size={20} className="text-indigo-600"/><span className="font-bold">Network AI Agent</span></div>
-        <button onClick={onClose} className="text-slate-400 hover:text-black transition p-1 rounded-full hover:bg-slate-200"><X size={20}/></button>
+        <div className="flex items-center gap-2">
+          <Bot size={20} className="text-indigo-600" />
+          <span className="font-bold text-sm">Network AI Agent</span>
+        </div>
+        <button onClick={onClose} className="text-slate-400 hover:text-black transition p-1 rounded-full hover:bg-slate-200">
+          <X size={20} />
+        </button>
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
         {messages.map((m, i) => (
-          <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-            <div className={`max-w-[85%] p-3 rounded-2xl text-sm ${m.role === 'user' ? 'bg-indigo-600 text-white shadow-blue-200' : 'bg-white border shadow-sm text-slate-800'}`}>
+          <div key={i} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
+            <div className={`max-w-[85%] p-3 rounded-2xl text-sm ${m.role === "user" ? "bg-indigo-600 text-white" : "bg-white border shadow-sm text-slate-800"}`}>
               {m.text}
             </div>
             <span className="text-[9px] text-slate-400 mt-1 px-1">{m.timestamp}</span>
@@ -193,8 +228,15 @@ const InlineChatbot = ({ onClose }) => {
         ))}
       </div>
       <form onSubmit={handleSend} className="p-4 border-t bg-white flex gap-2">
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type a message..." className="flex-1 border rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-100 outline-none text-sm"/>
-        <button type="submit" className="bg-indigo-600 text-white p-2 rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-100"><Send size={18}/></button>
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Type a message..."
+          className="flex-1 border rounded-xl px-4 py-2 focus:ring-2 focus:ring-indigo-100 outline-none text-sm"
+        />
+        <button type="submit" className="bg-indigo-600 text-white p-2 rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">
+          <Send size={18} />
+        </button>
       </form>
     </div>
   );
@@ -211,4 +253,3 @@ const StatCard = ({ icon, label, value, color = "text-slate-900" }) => (
 );
 
 export default App;
-
