@@ -55,7 +55,7 @@ const Chatbot = ({ onClose }) => {
         <div className="flex items-center gap-3">
           <Bot size={20} />
           <div>
-            <div className="text-sm font-semibold">NetMoniAI Agent</div>
+            <div className="text-sm font-semibold">AutoFlow AI Agent</div>
             <div className="text-xs text-blue-100">Type a question and hit Send.</div>
           </div>
         </div>

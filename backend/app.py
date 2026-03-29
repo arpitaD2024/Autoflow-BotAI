@@ -21,7 +21,7 @@ model = genai.GenerativeModel('gemini-1.5-flash')
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.audit_trail = []
-    print("Starting NetMoniAI Orchestration...")
+    print("Starting AutoFlow AI Orchestration...")
 
     try:
         app.state.audit_trail.append({"event": "Startup", "status": "Success"})
