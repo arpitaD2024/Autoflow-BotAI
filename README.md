@@ -1,4 +1,4 @@
-# AutoFlow AI 🚀
+# AutoFlow BotAI 🚀
 ## Autonomous Multi-Agent Workflow Orchestration for Enterprise Operations
 **Problem Statement 2: Agentic AI for Autonomous Enterprise Workflows**
 
@@ -81,7 +81,7 @@ Deployment: npm run dev (dev) / Docker (prod)
 - **100% auditable** decision making
 
 ### 🤝 Contributions
-Built for **Enterprise Times Hackathon** - Agentic AI track.
+Built for **Economic Times Hackathon** - Agentic AI track.
 
 **License**: MIT
 
