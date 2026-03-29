@@ -8,6 +8,7 @@ class WorkflowOrchestrator:
         self.topology = get_workflow_topology()
         self.agents = get_workflow_step_agents(self.topology["steps"])
         self.audit_trail = []
+        self.approval_queue = []
         self.workflow_completion_rate = 95.0  # Mock metric
         self.human_intervention_rate = 5.0
         self.injected_anomalies = []
@@ -53,19 +54,46 @@ class WorkflowOrchestrator:
         
         # Orient: Generate audit trail
             
-        # Reason (Mocked LLM Reasoning)
+        # ML Predictor Integration (Mock for demo)
+        ml_risks = random.randint(2, 8)
+        report = {'ml_risk_score': ml_risks, 'risk_level': 'High', 'summary': f'ML Predictor detected {ml_risks} SLA risks in workflow metrics'}
+        
+        # Reason (Enhanced LLM Reasoning)
         report = self.generate_reasoning_report(all_anomalies)
+        report['ml_risk_score'] = ml_risks
         
         # Decide & Act (Mocked)
         if all_anomalies:
-            self.execute_intervention(all_anomalies)
-            
-        # Executor Agent: Mock self-correction
-        self.execute_intervention(all_anomalies)
+            report = self.generate_reasoning_report(all_anomalies)
+            if report.get("risk_level") == "High":
+                approval_id = len(self.approval_queue)
+                self.approval_queue.append({
+                    "id": approval_id,
+                    "step": report.get("steps_affected", [ "unknown"]),
+                    "intervention": report.get("intervention"),
+                    "risk": "High",
+                    "pending": True
+                })
+                print(f"QUEUED for human approval ID:{approval_id} - {report.get('intervention')}")
+            else:
+                self.execute_intervention(all_anomalies)
         
         # Audit Agent: Final trail entry
+        status = "success" if len(all_anomalies) == 0 else "interventions_executed"
+        
+        # Human Executive Summary per cycle
+        if status == "success":
+            summary = "System stable."
+            intervention = "Monitoring continued."
+        else:
+            summary = "I just optimized a node."
+            intervention = "Autonomous correction applied."
+            
         final_audit = {
             "event": "Cycle complete",
+            "status": status,
+            "summary": summary,
+            "intervention": intervention,
             "completion_rate": self.workflow_completion_rate,
             "intervention_rate": self.human_intervention_rate,
             "timestamp": time.strftime("%H:%M:%S")
@@ -75,7 +103,7 @@ class WorkflowOrchestrator:
         return {
             "metrics": metrics,
             "anomalies": all_anomalies,
-            "report": report,
+            "report": final_audit,
             "topology": self.topology,
             "audit_trail": self.audit_trail[-5:],  # Last 5 entries
             "completion_rate": self.workflow_completion_rate,

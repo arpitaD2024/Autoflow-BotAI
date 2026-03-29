@@ -21,6 +21,7 @@ model = genai.GenerativeModel('gemini-1.5-flash')
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.audit_trail = []
+    app.state.approval_queue = []
     print("Starting AutoFlow AI Orchestration...")
 
     try:
@@ -53,6 +54,11 @@ class AnomalyRequest(BaseModel):
 class ChatRequest(BaseModel):
     question: str
 
+class ApprovalRequest(BaseModel):
+    id: int
+    approve: bool
+    reason: str = ""
+
 
 @app.get("/api/health")
 async def health():
@@ -65,48 +71,63 @@ async def get_audit_trail():
     return audit_data[-50:] if isinstance(audit_data, list) else []
 
 
+@app.get("/api/approval_queue")
+async def get_approval_queue():
+    queue = getattr(app.state, "approval_queue", [])
+    return queue
+
+
 @app.post("/api/inject_workflow_anomaly")
 async def inject_workflow_anomaly(request: AnomalyRequest):
     workflow_orchestrator.inject_anomaly(request.type)
     return {"status": "success", "injected": request.type}
 
 
+@app.post("/api/approve")
+async def approve_intervention(request: ApprovalRequest):
+    queue = getattr(app.state, "approval_queue", [])
+    if 0 <= request.id < len(queue):
+        queue[request.id]["approved"] = request.approve
+        queue[request.id]["reason"] = request.reason
+        queue[request.id]["timestamp"] = time.strftime("%H:%M:%S")
+        app.state.approval_queue = queue
+        return {"status": "approved", "id": request.id}
+    return {"status": "error", "message": "Invalid ID"}
+
+
 @app.post("/api/chat")
 @app.post("/api/agent/chat")
 async def chat(request: ChatRequest):
     audit_data = getattr(app.state, "audit_trail", []) or []
-    question = request.question.strip().lower()
+    queue = getattr(app.state, "approval_queue", [])
 
-    def format_event(event):
-        event_name = str(event.get("event", "Unknown"))
-        status = str(event.get("status", "unknown"))
-        detail = str(event.get("detail", event.get("message", "")))
-        return f"{event_name} (status: {status}){f' - {detail}' if detail else ''}"
-
-    if "sla" in question:
-        sla_events = [e for e in audit_data if "sla" in str(e.get("event", "")).lower() or "breach" in str(e.get("event", "")).lower() or "sla" in str(e.get("status", "")).lower()]
-        if sla_events:
-            latest = sla_events[-1]
-            answer = (
-                f"The most recent SLA event is '{latest.get('event', 'Unknown')}'. "
-                f"Current status is '{latest.get('status', 'unknown')}'. "
-                f"Details: {latest.get('detail', latest.get('message', 'No additional details available.'))}"
-            )
-        else:
-            recent = audit_data[-3:]
-            event_summary = " ".join([format_event(event) for event in recent]) if recent else "No audit events are available yet."
-            answer = f"I don't see any SLA-specific audit events. Recent activity: {event_summary}"
-    else:
-        recent = audit_data[-5:]
+    def get_status_summary():
+        recent = audit_data[-1:] if audit_data else []
         if not recent:
-            answer = "The audit trail is currently empty, so I can’t provide workflow details yet."
-        else:
-            summary_lines = "\n".join([format_event(event) for event in recent])
-            answer = (
-                "Here is the latest workflow audit trail summary:\n"
-                f"{summary_lines}\n\n"
-                "Ask me specifically about SLA status if you want the current contractual health." 
-            )
+            return "System stable."
+        if recent[0].get("status") == "success":
+            return "System stable."
+        return "I just optimized a node."
+
+    recent = audit_data[-10:]
+    summary = "\n".join([format_event(e) for e in recent])
+
+    prompt = f"""You are AutoFlow AI agent.
+
+Recent audit:
+{summary}
+
+Pending approvals: {len(queue)}
+
+User: {request.question}
+
+Respond naturally. Greet for hi/hello. Suggest 'inject delay' or 'check SLA'. For approvals, say 'pending human review'."""
+
+    try:
+        response = model.generate_content(prompt)
+        answer = response.text.strip()
+    except Exception as e:
+        answer = f"Hi! Workflows {'healthy' if 'success' in summary else 'active (check terminal for reassignments)'}. Audit:\n{summary[:300]}..."
 
     return {"answer": answer}
 

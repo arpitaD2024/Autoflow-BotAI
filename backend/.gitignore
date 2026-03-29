@@ -1,0 +1,8 @@
+﻿# Ignore any folder ending in _env or venv
+*_env/
+venv/
+.env
+node_modules/
+__pycache__/
+*.pyc
+dist/
