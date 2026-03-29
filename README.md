@@ -2,8 +2,6 @@
 ## Autonomous Multi-Agent Workflow Orchestration for Enterprise Operations
 **Problem Statement 2: Agentic AI for Autonomous Enterprise Workflows**
 
-[![Demo](https://img.shields.io/badge/Live_Demo-View-blue?style=for-the-badge&logo=vite)](http://localhost:3000)
-
 ### 🎯 What is AutoFlow AI?
 AutoFlow AI is a **production-ready multi-agent system** that:
 - **Continuously monitors** enterprise workflows (Invoice Processing demo)
