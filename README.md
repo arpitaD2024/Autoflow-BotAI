@@ -40,7 +40,6 @@ npm install
 echo "VITE_GEMINI_API_KEY=your_key" > .env.local  # Optional Gemini AI
 npm run dev
 ```
-Open [localhost:3000](http://localhost:3000)
 
 ### 📱 Demo Flow (2 minutes)
 1. **Inject Failure**: Click "Delay in Approval" 
