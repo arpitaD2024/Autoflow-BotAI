@@ -1,78 +1,112 @@
-# AutoFlow AI 🚀
-## Autonomous Multi-Agent Workflow Orchestration for Enterprise Operations
-**Problem Statement 2: Agentic AI for Autonomous Enterprise Workflows**
+# AutoFlow AI
+### Multi-Agent Workflow Orchestration for Enterprise Operations
 
-### 🎯 What is AutoFlow AI?
-AutoFlow AI is a **production-ready multi-agent system** that:
-- **Continuously monitors** enterprise workflows (Invoice Processing demo)
-- **Detects failures** using ML anomaly detection (LSTM Autoencoder)
-- **Self-corrects** via OODA loop (Observe-Orient-Decide-Act)
-- **Human-in-the-loop** governance with approval queue
-- **Full audit trail** of every decision with confidence scores
+AutoFlow AI is a multi-agent system built to monitor enterprise workflows, detect failures, and handle recovery actions with minimal manual intervention. The project uses an invoice-processing workflow to demonstrate how agents can coordinate, identify delays, make decisions, and execute corrective actions while keeping humans involved in high-risk decisions.
 
-**Impact Metrics**:
-| Metric | Manual | AutoFlow AI | Improvement |
-|--------|--------|-------------|-------------|
-| Avg Workflow Delay | 10 min | 4 min | **60% faster** |
-| Failure Recovery | 15 min | 3 min | **80% reduction** |
-| Autonomous Completion | 20% | 85% | **4.25x increase** |
+## Overview
 
-### 🏗️ Architecture
-```
-Multi-Agent OODA Loop:
-Observer Agent → Analyzer (ML) → Decision → Executor → Audit Agent
-  ↓ real-time WS broadcast
-React Dashboard + Gemini Reasoning + Human Approval
-```
+The system combines workflow monitoring, ML-based anomaly detection, LLM-assisted decision-making, and automated recovery within an OODA (Observe, Orient, Decide, Act) loop.
 
-**Core Agents**:
-1. **Observer**: Collects workflow metrics
-2. **Analyzer**: LSTM anomaly detection (delay/failure/load)
-3. **Decision**: LLM reasoning + risk assessment
-4. **Executor**: Auto-reassign/escalate
-5. **Audit**: Immutable decision log
+Key capabilities:
+- Monitor workflow execution and performance metrics in real time.
+- Detect delays, failures, and abnormal workload patterns using an LSTM autoencoder.
+- Analyze detected issues and determine appropriate recovery actions.
+- Automatically reassign tasks or escalate issues when required.
+- Route high-risk decisions through a human approval queue.
+- Maintain an audit log of decisions, actions, and confidence scores.
 
-### 🚀 Quick Start
-**Prerequisites**: Node.js 18+
+## Architecture
+
+The system consists of five agents working together:
+
+| Agent | Responsibility |
+|---|---|
+| Observer | Collects workflow metrics and monitors execution |
+| Analyzer | Detects anomalies using an LSTM-based model |
+| Decision | Evaluates anomalies, determines severity, and recommends actions |
+| Executor | Performs actions such as reassignment and escalation |
+| Audit | Records decisions and actions for traceability |
+
+The agents operate through an OODA loop. Workflow events are observed, analyzed, evaluated, and acted upon. Updates are streamed to the dashboard, where users can monitor execution and approve actions requiring human intervention.
+
+## Workflow
+
+1. A workflow is monitored for delays, failures, and SLA violations.
+2. The Analyzer evaluates incoming metrics and flags anomalies.
+3. The Decision agent assesses the issue and determines a possible recovery action.
+4. Low-risk actions can be executed automatically, while high-risk actions are sent for approval.
+5. The Executor performs the approved action.
+6. The Audit agent records the decision and outcome.
+
+## Features
+
+- Real-time workflow monitoring through WebSockets.
+- ML-based anomaly detection using a PyTorch LSTM autoencoder.
+- LLM-assisted reasoning using Google Gemini.
+- Automated task reassignment and escalation.
+- Human approval mechanism for high-risk actions.
+- Decision logging with confidence scores.
+- React dashboard for monitoring workflow status and agent activity.
+
+## Demo
+
+The demo uses an invoice-processing workflow.
+
+- **Failure injection:** Simulate an approval delay.
+- **Detection:** The system identifies a potential SLA breach.
+- **Analysis:** The agents evaluate the failure and recommend a recovery action.
+- **Approval:** A human reviews and approves the proposed action if required.
+- **Recovery:** The workflow is reassigned or escalated.
+- **Audit:** The action and its outcome are recorded.
+
+## Tech Stack
+
+**Frontend:** React, Vite, Tailwind CSS, Framer Motion, Recharts
+
+**Backend:** FastAPI, Python, asyncio, WebSockets
+
+**ML:** PyTorch, LSTM Autoencoder
+
+**LLM:** Google Gemini
+
+**Deployment:** Docker
+
+## Running Locally
+
+### Prerequisites
+- Node.js 18+
+- Python (backend requirements)
+
+### Setup
 
 ```bash
 npm install
-echo "VITE_GEMINI_API_KEY=your_key" > .env.local  # Optional Gemini AI
+```
+
+Configure the Gemini API key if you want to enable LLM-based reasoning:
+
+```env
+VITE_GEMINI_API_KEY=your_key
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-### 📱 Demo Flow (2 minutes)
-1. **Inject Failure**: Click "Delay in Approval" 
-2. **Detection**: ML flags SLA breach
-3. **Reasoning**: Gemini analyzes + adds to approval queue
-4. **Approve**: Human approves auto-reassign
-5. **Audit**: Full decision trail in dashboard
+## Evaluation Metrics
 
-### 🔧 Features
-- **Real-time Monitoring**: WebSocket + Recharts
-- **ML Anomaly Detection**: PyTorch LSTM Autoencoder
-- **Gemini Reasoning**: High-risk decisions
-- **SLA Compliance**: 5min approval threshold
-- **Production Backend**: FastAPI + asyncio
+The demo tracks the following workflow metrics:
 
-### 🎯 PS2 Perfect Fit
-| Requirement | AutoFlow AI |
-|-------------|-------------|
-| Multi-agent orchestration | ✅ 5 specialized agents |
-| Failure detection | ✅ ML + rules |
-| Self-correction | ✅ Auto-reassign |
-| Human-in-loop | ✅ Approval queue |
-| Auditable trail | ✅ JSON logs w/ confidence |
+| Metric | Baseline | With AutoFlow AI |
+|---|---:|---:|
+| Average workflow delay | 10 min | 4 min |
+| Failure recovery time | 15 min | 3 min |
+| Autonomous completion | 20% | 85% |
 
-### 📊 Tech Stack
-```
-Frontend: React 19 + Vite + Tailwind + Framer Motion + Recharts
-Backend: FastAPI + PyTorch + asyncio + WebSockets
-AI: Google Gemini + Custom LSTM
-Deployment: npm run dev (dev) / Docker (prod)
-```
+These values represent the demo's reported results.
 
-### 📈 Results
-- **85% autonomous completion** (no human intervention)
-- **60% reduction** in end-to-end workflow time
-- **100% auditable** decision making
+## Project Objective
+
+The project explores how multi-agent systems can be used to monitor workflows, detect operational issues, and carry out recovery actions while maintaining human oversight and traceability.
